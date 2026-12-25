@@ -21,9 +21,17 @@ DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('1', 'true', 'yes')
 
 ALLOWED_HOSTS = [
     h.strip()
-    for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost,testserver').split(',')
+    for h in os.environ.get(
+        'DJANGO_ALLOWED_HOSTS',
+        '127.0.0.1,localhost,testserver,.vercel.app',
+    ).split(',')
     if h.strip()
 ]
+
+# Also allow the exact Vercel deployment hostname if provided by Vercel
+_vercel_url = os.environ.get('VERCEL_URL', '').strip()
+if _vercel_url and _vercel_url not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_vercel_url)
 
 
 # Application definition
@@ -166,6 +174,14 @@ CSRF_COOKIE_HTTPONLY = False  # Needed so JS fetch reads csrftoken safely when n
 SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
 X_FRAME_OPTIONS = 'DENY'
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        'DJANGO_CSRF_TRUSTED_ORIGINS',
+        'https://*.vercel.app',
+    ).split(',')
+    if origin.strip()
+]
 
 
 # MealMet business rules (server-side single source of truth)
