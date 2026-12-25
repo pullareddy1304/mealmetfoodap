@@ -107,10 +107,14 @@ if DB_ENGINE == 'mysql':
         }
     }
 else:
+    if os.environ.get('VERCEL'):
+        sqlite_path = Path(os.environ.get('SQLITE_PATH', '/tmp/db.sqlite3'))
+    else:
+        sqlite_path = BASE_DIR / 'db.sqlite3'
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+            'NAME': sqlite_path,
         }
     }
 
