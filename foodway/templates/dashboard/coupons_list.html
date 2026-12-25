@@ -1,0 +1,55 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block title %}Manage Coupons — MealMet Admin{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">Discount Coupons</h2>
+    <a href="{% url 'dashboard:coupon_create' %}" class="btn btn-mm btn-sm rounded-pill px-3"><i class="bi bi-plus-lg me-1"></i>Create Coupon</a>
+</div>
+<div class="mm-card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Code</th>
+                    <th>Benefit</th>
+                    <th>Min Order</th>
+                    <th>Rules</th>
+                    <th>Expires</th>
+                    <th>Used / Savings</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in coupons %}
+                    <tr>
+                        <td><span class="mm-coupon-code py-1 px-2 small">{{ c.code }}</span><div class="text-muted mt-1">{{ c.title }}</div></td>
+                        <td class="fw-bold text-success">{{ c.short_benefit }}</td>
+                        <td>₹{{ c.min_order_amount|floatformat:0 }}</td>
+                        <td>
+                            {% if c.is_first_order_only %}<span class="badge bg-warning text-dark">First Order</span>{% endif %}
+                            <span class="badge bg-light text-dark border">{{ c.per_user_limit }}/user</span>
+                        </td>
+                        <td class="{% if c.is_expired %}text-danger fw-bold{% endif %}">{{ c.valid_until|date:"d M Y" }}</td>
+                        <td>{{ c.used_count }}× (₹{{ c.total_savings|default:0|floatformat:0 }})</td>
+                        <td>
+                            {% if c.is_expired %}<span class="badge bg-danger">Expired</span>
+                            {% elif c.is_active %}<span class="badge bg-success">Active</span>
+                            {% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'dashboard:coupon_edit' c.pk %}" class="btn btn-sm btn-light border">Edit</a>
+                            <form method="post" action="{% url 'dashboard:coupon_delete' c.pk %}" class="d-inline" data-confirm="Delete coupon {{ c.code }}?">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

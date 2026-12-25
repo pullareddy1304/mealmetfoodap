@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}MealMet — Crave It. Tap It. Love It.{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Hero Banner -->
+    <section class="mm-hero mb-5">
+        <img src="{% static 'images/hero_spread.jpg' %}" alt="MealMet Delicious Food Spread" class="mm-hero-bg">
+        <div class="mm-hero-overlay"></div>
+        <div class="mm-hero-content">
+            <span class="mm-hero-pill">
+                <i class="bi bi-stars"></i> Use <strong>FIRSTORDER</strong> for 30% OFF your first meal
+            </span>
+            <h1>Delicious Food,<br>Delivered <span style="color: #FDBA74;">Blazing Hot</span></h1>
+            <p class="lead mb-0 text-white-50 fs-6" style="max-width: 520px;">
+                Order royal biryanis, wood-fired pizzas, gourmet burgers, and authentic South Indian classics from top kitchens near you.
+            </p>
+
+            <form action="{% url 'menu:menu' %}" method="get" class="mm-hero-search">
+                <i class="bi bi-search text-muted ms-3"></i>
+                <input type="text" name="q" placeholder="Search for biryani, pizza, masala dosa, burger..." aria-label="Search food">
+                <button type="submit" class="btn btn-mm rounded-pill px-4 py-2">Find Food</button>
+            </form>
+
+            <div class="mm-hero-stats">
+                <span><i class="bi bi-lightning-charge-fill me-1"></i>25–35 min delivery</span>
+                <span><i class="bi bi-truck me-1"></i>Free delivery above ₹499</span>
+                <span><i class="bi bi-tag-fill me-1"></i>Instant coupon savings</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Food Categories -->
+    <section class="mb-5">
+        <div class="mm-section-head">
+            <div>
+                <span class="mm-section-tag">Explore Cravings</span>
+                <h2 class="mb-0">Popular Food Categories</h2>
+            </div>
+            <a href="{% url 'menu:menu' %}" class="btn btn-mm-outline btn-sm rounded-pill px-3">
+                View Full Menu <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row g-3 row-cols-2 row-cols-sm-4 row-cols-lg-8">
+            {% for cat in categories %}
+                <div class="col">
+                    <a href="{% url 'menu:menu' %}?category={{ cat.slug }}" class="mm-cat-card">
+                        <div class="mm-cat-img-wrap">
+                            <img src="{{ cat.get_image_url }}" alt="{{ cat.name }}">
+                        </div>
+                        <div class="fw-bold small">{{ cat.name }}</div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Special Discount Banners -->
+    <section class="mb-5">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="mm-banner-primary h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <span class="badge bg-warning text-dark rounded-pill px-3 py-2 mb-3 fw-bold">
+                            <i class="bi bi-lightning-fill me-1"></i>NEW USER EXCLUSIVE
+                        </span>
+                        <h3 class="display-6 fw-bold mb-2">30% OFF Your First Order</h3>
+                        <p class="text-white text-opacity-75 mb-4">
+                            Apply code <strong>FIRSTORDER</strong> on orders above ₹300 and save up to ₹200 instantly at checkout.
+                        </p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <button type="button" class="btn btn-light fw-bold rounded-pill px-3" data-copy-coupon="FIRSTORDER">
+                            <i class="bi bi-clipboard me-1"></i>FIRSTORDER
+                        </button>
+                        <a href="{% url 'menu:menu' %}" class="btn btn-outline-light fw-semibold rounded-pill px-4">Order Now</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="mm-banner-dark h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <span class="badge bg-success rounded-pill px-3 py-2 mb-3 fw-bold">
+                            <i class="bi bi-gift-fill me-1"></i>FEAST SAVINGS
+                        </span>
+                        <h3 class="display-6 fw-bold mb-2">Flat ₹100 OFF Above ₹499</h3>
+                        <p class="text-white text-opacity-75 mb-4">
+                            Planning a family dinner or weekend party? Use <strong>SAVE100</strong> plus enjoy <strong>FREE delivery</strong>!
+                        </p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <button type="button" class="btn btn-warning text-dark fw-bold rounded-pill px-3" data-copy-coupon="SAVE100">
+                            <i class="bi bi-clipboard me-1"></i>SAVE100
+                        </button>
+                        <a href="{% url 'orders:offers' %}" class="btn btn-outline-light fw-semibold rounded-pill px-4">All Offers</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trending Food Items -->
+    <section class="mb-5">
+        <div class="mm-section-head">
+            <div>
+                <span class="mm-section-tag">Hot Right Now</span>
+                <h2 class="mb-0">Trending Food Items</h2>
+            </div>
+            <a href="{% url 'menu:menu' %}?sort=rating" class="btn btn-mm-outline btn-sm rounded-pill px-3">
+                See All Dishes <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
+            {% for food in trending_foods %}
+                <div class="col">
+                    {% include 'menu/_food_card.html' with food=food %}
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Today's Special Offers & Coupons -->
+    <section class="mb-5">
+        <div class="mm-section-head">
+            <div>
+                <span class="mm-section-tag">Save More Every Bite</span>
+                <h2 class="mb-0">Today's Special Offers</h2>
+            </div>
+            <a href="{% url 'orders:offers' %}" class="btn btn-mm btn-sm rounded-pill px-3">
+                Explore All Coupons <i class="bi bi-tag-fill ms-1"></i>
+            </a>
+        </div>
+        <div class="row g-3">
+            {% for coupon in today_offers %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="mm-coupon-card">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-success-subtle text-success fw-bold rounded-pill px-3 py-1">
+                                {{ coupon.short_benefit }}
+                            </span>
+                            {% if coupon.is_first_order_only %}
+                                <span class="badge bg-warning-subtle text-dark rounded-pill">First Order</span>
+                            {% endif %}
+                        </div>
+                        <h5 class="fw-bold mb-1">{{ coupon.title }}</h5>
+                        <p class="small text-muted-mm mb-3">{{ coupon.description }}</p>
+                        <div class="mt-auto d-flex justify-content-between align-items-center gap-2">
+                            <span class="mm-coupon-code">{{ coupon.code }}</span>
+                            <button type="button" class="btn btn-sm btn-mm-outline rounded-pill px-3" data-copy-coupon="{{ coupon.code }}">
+                                <i class="bi bi-copy me-1"></i>Copy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Best-Selling Restaurants -->
+    <section class="mb-5">
+        <div class="mm-section-head">
+            <div>
+                <span class="mm-section-tag">Top Kitchens</span>
+                <h2 class="mb-0">Best-Selling Restaurants</h2>
+            </div>
+            <a href="{% url 'menu:menu' %}" class="btn btn-mm-outline btn-sm rounded-pill px-3">
+                Browse Kitchens <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for rest in bestseller_restaurants %}
+                <div class="col-md-6 col-lg-4">
+                    <a href="{% url 'menu:menu' %}?restaurant={{ rest.slug }}" class="mm-rest-card">
+                        <div class="mm-rest-img-wrap">
+                            <img src="{{ rest.get_image_url }}" alt="{{ rest.name }}">
+                            {% if rest.offer_badge %}
+                                <div class="mm-rest-offer">
+                                    <i class="bi bi-percent me-1 text-warning"></i>{{ rest.offer_badge }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h5 class="fw-bold mb-0">{{ rest.name }}</h5>
+                                <span class="badge bg-success rounded-pill px-2 py-1">
+                                    <i class="bi bi-star-fill me-1 small"></i>{{ rest.rating }}
+                                </span>
+                            </div>
+                            <p class="small text-muted-mm mb-2">{{ rest.cuisines }}</p>
+                            <div class="d-flex justify-content-between small text-muted-mm">
+                                <span><i class="bi bi-geo-alt me-1"></i>{{ rest.area }}</span>
+                                <span><i class="bi bi-clock me-1"></i>{{ rest.delivery_time_mins }} mins</span>
+                                <span>₹{{ rest.price_for_two }} for two</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Trust Highlights -->
+    <section class="mm-card p-4 p-lg-5">
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="mm-kpi-icon bg-soft-mm text-primary-mm mb-3 mx-auto"><i class="bi bi-clock-history"></i></div>
+                <h6 class="fw-bold">Express Delivery</h6>
+                <p class="small text-muted-mm mb-0">Freshly prepared and delivered piping hot right to your doorstep.</p>
+            </div>
+            <div class="col-md-3">
+                <div class="mm-kpi-icon bg-success-subtle text-success mb-3 mx-auto"><i class="bi bi-patch-check-fill"></i></div>
+                <h6 class="fw-bold">Genuine Coupons</h6>
+                <p class="small text-muted-mm mb-0">Transparent server-verified discounts with instant savings.</p>
+            </div>
+            <div class="col-md-3">
+                <div class="mm-kpi-icon bg-warning-subtle text-warning mb-3 mx-auto"><i class="bi bi-shield-lock-fill"></i></div>
+                <h6 class="fw-bold">Safe Checkout</h6>
+                <p class="small text-muted-mm mb-0">Pay seamlessly with Razorpay test mode or Cash on Delivery.</p>
+            </div>
+            <div class="col-md-3">
+                <div class="mm-kpi-icon bg-info-subtle text-info mb-3 mx-auto"><i class="bi bi-geo-fill"></i></div>
+                <h6 class="fw-bold">Live Order Tracking</h6>
+                <p class="small text-muted-mm mb-0">Track every stage from kitchen prep to your front door.</p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

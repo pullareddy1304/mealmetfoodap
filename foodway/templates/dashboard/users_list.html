@@ -1,0 +1,45 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block title %}Registered Users — MealMet Admin{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h2 class="fw-bold mb-0">Registered Users</h2>
+    <form method="get" class="d-flex gap-2">
+        <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search users...">
+        <button type="submit" class="btn btn-mm btn-sm">Search</button>
+    </form>
+</div>
+<div class="mm-card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Username</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Orders</th>
+                    <th>Total Spent</th>
+                    <th>Role</th>
+                    <th>Joined</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                    <tr>
+                        <td class="fw-bold">@{{ u.username }}</td>
+                        <td>{{ u.get_full_name|default:"—" }}</td>
+                        <td>{{ u.email|default:"—" }}</td>
+                        <td>{{ u.profile.phone|default:"—" }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ u.order_count }}</span></td>
+                        <td class="fw-semibold">₹{{ u.total_spent|default:0|floatformat:2 }}</td>
+                        <td>{% if u.is_staff %}<span class="badge bg-danger">Admin</span>{% else %}<span class="badge bg-secondary-subtle text-secondary">Customer</span>{% endif %}</td>
+                        <td class="text-muted">{{ u.date_joined|date:"d M Y" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

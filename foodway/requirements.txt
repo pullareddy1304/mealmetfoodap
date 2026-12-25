@@ -1,0 +1,7 @@
+Django>=5.0,<7.0
+# Optional for MySQL database support:
+# PyMySQL>=1.1.0
+# Optional for image processing if you later switch FileField to ImageField:
+# Pillow>=10.0.0
+# Optional for production WSGI server:
+# gunicorn>=22.0.0

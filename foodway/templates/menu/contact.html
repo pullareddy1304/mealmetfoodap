@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us — MealMet{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center max-w-600 mx-auto mb-5">
+        <span class="mm-section-tag">We're Here to Help</span>
+        <h1 class="mb-2">Contact MealMet Support</h1>
+        <p class="text-muted-mm">Have a question about an order, coupon, or restaurant partnership? Send us a message!</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="mm-card p-4 h-100">
+                <h4 class="fw-bold mb-4">Get in Touch</h4>
+                <div class="d-flex gap-3 mb-4">
+                    <div class="mm-kpi-icon bg-soft-mm text-primary-mm flex-shrink-0"><i class="bi bi-geo-alt-fill"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Headquarters</h6>
+                        <p class="small text-muted-mm mb-0">42, 12th Main Road, Indiranagar, Bengaluru, Karnataka 560038</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-3 mb-4">
+                    <div class="mm-kpi-icon bg-success-subtle text-success flex-shrink-0"><i class="bi bi-telephone-fill"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Customer Care</h6>
+                        <p class="small text-muted-mm mb-0">+91 80 4567 8900 (8 AM – 11:30 PM)</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-3">
+                    <div class="mm-kpi-icon bg-warning-subtle text-warning flex-shrink-0"><i class="bi bi-envelope-fill"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Email Support</h6>
+                        <p class="small text-muted-mm mb-0">support@mealmet.in</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="mm-card p-4 p-lg-5">
+                <h4 class="fw-bold mb-4">Send a Message</h4>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Full Name *</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Email Address *</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Phone Number</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Subject *</label>
+                            {{ form.subject }}
+                            {% if form.subject.errors %}<div class="text-danger small mt-1">{{ form.subject.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Message *</label>
+                            {{ form.message }}
+                            {% if form.message.errors %}<div class="text-danger small mt-1">{{ form.message.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-mm rounded-pill px-5">
+                                <i class="bi bi-send-fill me-2"></i>Send Message
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

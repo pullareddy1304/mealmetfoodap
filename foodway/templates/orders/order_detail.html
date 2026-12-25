@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Order {{ order.order_id }} — MealMet{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <a href="{% url 'orders:order_history' %}" class="small text-primary-mm fw-semibold">
+                <i class="bi bi-arrow-left me-1"></i>Back to Order History
+            </a>
+            <h1 class="mb-0 mt-1">Order {{ order.order_id }}</h1>
+            <p class="text-muted-mm small mb-0">Placed on {{ order.created_at|date:"d M Y, h:i A" }}</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge badge-status-{{ order.order_status }} fs-6 rounded-pill px-3 py-2">
+                {{ order.get_order_status_display }}
+            </span>
+            {% if order.payment_method == 'razorpay' and order.payment_status != 'paid' and order.order_status != 'cancelled' %}
+                <a href="{% url 'orders:razorpay_checkout' order.order_id %}" class="btn btn-mm btn-sm rounded-pill px-3">Complete Payment</a>
+            {% endif %}
+            {% if order.can_cancel %}
+                <form method="post" action="{% url 'orders:cancel_order' order.order_id %}" data-confirm="Are you sure you want to cancel this order?">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">Cancel Order</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 5-Step Live Status Stepper -->
+    {% if order.order_status != 'cancelled' %}
+        <div class="mm-card p-4 mb-4">
+            <h5 class="fw-bold mb-1">Order Tracking</h5>
+            <div class="mm-stepper">
+                <div class="mm-stepper-progress" style="width: {{ order.status_progress_percent }}%; max-width: 88%;"></div>
+                {% for code, label, icon in steps %}
+                    <div class="mm-step {% if forloop.counter0 < order.status_step_index %}completed{% elif forloop.counter0 == order.status_step_index %}active{% endif %}">
+                        <div class="mm-step-icon"><i class="bi {{ icon }}"></i></div>
+                        <div class="mm-step-label">{{ label }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-danger rounded-4 p-4 mb-4 d-flex align-items-center gap-3">
+            <i class="bi bi-x-circle-fill fs-3"></i>
+            <div>
+                <h5 class="fw-bold mb-0">This order has been cancelled</h5>
+                <div class="small">Payment status: {{ order.get_payment_status_display }}</div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="mm-card p-4">
+                <h5 class="fw-bold mb-3">Ordered Items</h5>
+                {% for item in order.items.all %}
+                    <div class="d-flex justify-content-between align-items-center py-3 {% if not forloop.last %}border-bottom{% endif %}">
+                        <div>
+                            <div class="fw-bold">{{ item.item_name }}</div>
+                            <div class="small text-muted-mm">₹{{ item.item_price|floatformat:2 }} × {{ item.quantity }}</div>
+                        </div>
+                        <div class="fw-bold">₹{{ item.line_total|floatformat:2 }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="mm-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Payment Summary</h5>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted-mm">Subtotal</span>
+                    <span>₹{{ order.subtotal|floatformat:2 }}</span>
+                </div>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted-mm">Delivery Charge</span>
+                    <span>{% if order.delivery_charge == 0 %}FREE{% else %}₹{{ order.delivery_charge|floatformat:2 }}{% endif %}</span>
+                </div>
+                {% if order.discount_amount > 0 %}
+                    <div class="d-flex justify-content-between small text-success fw-bold mb-2">
+                        <span>Coupon Discount ({{ order.coupon_code_snapshot }})</span>
+                        <span>−₹{{ order.discount_amount|floatformat:2 }}</span>
+                    </div>
+                {% endif %}
+                <hr>
+                <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+                    <span>Final Amount</span>
+                    <span class="text-primary-mm">₹{{ order.final_amount|floatformat:2 }}</span>
+                </div>
+                <div class="small text-muted-mm">
+                    <div>Method: <strong>{{ order.get_payment_method_display }}</strong></div>
+                    <div>Status: <strong>{{ order.get_payment_status_display }}</strong></div>
+                    {% if payment and payment.gateway_payment_id %}
+                        <div>Txn Ref: <code>{{ payment.gateway_payment_id }}</code></div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mm-card p-4">
+                <h5 class="fw-bold mb-2">Delivery Details</h5>
+                <div class="small fw-semibold">{{ order.full_name }}</div>
+                <div class="small text-muted-mm">{{ order.address_line }}{% if order.landmark %}, {{ order.landmark }}{% endif %}</div>
+                <div class="small text-muted-mm mb-2">{{ order.city }}, {{ order.state }} - {{ order.pincode }}</div>
+                <div class="small"><i class="bi bi-telephone me-1 text-primary-mm"></i>{{ order.phone }}</div>
+                {% if order.delivery_notes %}
+                    <div class="small text-muted-mm mt-2"><em>Note: {{ order.delivery_notes }}</em></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

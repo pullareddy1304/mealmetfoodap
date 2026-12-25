@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmed — {{ order.order_id }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mm-card p-4 p-lg-5 text-center">
+                <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle bg-success-subtle text-success" style="width: 84px; height: 84px; font-size: 2.6rem;">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+                <span class="badge bg-success rounded-pill px-3 py-2 mb-2">ORDER CONFIRMED</span>
+                <h1 class="fw-bold mb-2">Thank You, {{ order.full_name }}!</h1>
+                <p class="text-muted-mm mb-4">Your delicious MealMet order has been received and our kitchen is on it.</p>
+
+                <div class="bg-soft-mm rounded-4 p-3 d-inline-block px-4 mb-4">
+                    <div class="small text-muted-mm">Unique Order ID</div>
+                    <div class="fs-4 fw-bold text-primary-mm">{{ order.order_id }}</div>
+                </div>
+
+                <div class="text-start border rounded-4 p-4 mb-4">
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <div class="small text-muted-mm">Delivery Address</div>
+                            <div class="small fw-semibold">{{ order.address_line }}{% if order.landmark %}, {{ order.landmark }}{% endif %}, {{ order.city }} - {{ order.pincode }}</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="small text-muted-mm">Payment</div>
+                            <div class="small fw-semibold">{{ order.get_payment_method_display }} — <span class="badge bg-light text-dark border">{{ order.get_payment_status_display }}</span></div>
+                        </div>
+                    </div>
+                    <hr>
+                    {% for item in order.items.all %}
+                        <div class="d-flex justify-content-between small py-1">
+                            <span><strong>{{ item.quantity }}×</strong> {{ item.item_name }}</span>
+                            <span>₹{{ item.line_total|floatformat:2 }}</span>
+                        </div>
+                    {% endfor %}
+                    <hr>
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted-mm">Subtotal</span>
+                        <span>₹{{ order.subtotal|floatformat:2 }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted-mm">Delivery Charge</span>
+                        <span>{% if order.delivery_charge == 0 %}FREE{% else %}₹{{ order.delivery_charge|floatformat:2 }}{% endif %}</span>
+                    </div>
+                    {% if order.discount_amount > 0 %}
+                        <div class="d-flex justify-content-between small text-success fw-bold mb-1">
+                            <span>Discount ({{ order.coupon_code_snapshot }})</span>
+                            <span>−₹{{ order.discount_amount|floatformat:2 }}</span>
+                        </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between fw-bold fs-5 mt-2">
+                        <span>Total Paid/Payable</span>
+                        <span class="text-primary-mm">₹{{ order.final_amount|floatformat:2 }}</span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{% url 'orders:order_detail' order.order_id %}" class="btn btn-mm rounded-pill px-4">
+                        <i class="bi bi-geo-alt me-2"></i>Track Order Status
+                    </a>
+                    <a href="{% url 'menu:menu' %}" class="btn btn-mm-outline rounded-pill px-4">Order More Food</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

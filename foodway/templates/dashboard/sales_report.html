@@ -1,0 +1,69 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block title %}Sales Reports — MealMet Admin{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <h2 class="fw-bold mb-0">Sales Reports</h2>
+    <a href="?from={{ date_from }}&to={{ date_to }}&export=csv" class="btn btn-success btn-sm rounded-pill px-3">
+        <i class="bi bi-download me-1"></i>Export CSV
+    </a>
+</div>
+
+<div class="mm-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">From Date</label>
+            <input type="date" name="from" value="{{ date_from }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">To Date</label>
+            <input type="date" name="to" value="{{ date_to }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-mm btn-sm flex-grow-1">Apply Range</button>
+            <a href="{% url 'dashboard:sales_report' %}" class="btn btn-light border btn-sm">Clear</a>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="mm-kpi-card"><div class="small text-muted-mm">Valid Orders</div><div class="fs-3 fw-bold">{{ summary.total_orders|default:0 }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="mm-kpi-card"><div class="small text-muted-mm">Gross Subtotal</div><div class="fs-3 fw-bold">₹{{ summary.gross_subtotal|default:0|floatformat:0 }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="mm-kpi-card"><div class="small text-muted-mm">Coupon Discounts</div><div class="fs-3 fw-bold text-danger">₹{{ summary.total_discount|default:0|floatformat:0 }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="mm-kpi-card"><div class="small text-muted-mm">Net Revenue</div><div class="fs-3 fw-bold text-success">₹{{ summary.net_revenue|default:0|floatformat:0 }}</div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="mm-card p-4 h-100">
+            <h5 class="fw-bold mb-3">Top-Selling Dishes</h5>
+            <table class="table table-sm mb-0 small">
+                <thead class="table-light"><tr><th>Dish</th><th>Qty Sold</th><th class="text-end">Revenue</th></tr></thead>
+                <tbody>
+                    {% for item in top_items %}
+                        <tr><td class="fw-semibold">{{ item.item_name }}</td><td>{{ item.qty_sold }}</td><td class="text-end fw-bold">₹{{ item.revenue|floatformat:0 }}</td></tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-muted text-center py-3">No sales data yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="mm-card p-4 h-100">
+            <h5 class="fw-bold mb-3">Coupon Usage Breakdown</h5>
+            <table class="table table-sm mb-0 small">
+                <thead class="table-light"><tr><th>Coupon Code</th><th>Redemptions</th><th class="text-end">Total Discount</th></tr></thead>
+                <tbody>
+                    {% for c in coupon_stats %}
+                        <tr><td><span class="badge bg-soft-mm text-primary-mm">{{ c.coupon__code }}</span></td><td>{{ c.uses }}</td><td class="text-end text-success fw-bold">₹{{ c.total_discount|floatformat:0 }}</td></tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-muted text-center py-3">No coupons redeemed yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile — MealMet{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="mm-avatar" style="width: 58px; height: 58px; font-size: 1.3rem;">
+            {{ user.profile.initials }}
+        </div>
+        <div>
+            <h2 class="fw-bold mb-0">{{ user.get_full_name|default:user.username }}</h2>
+            <p class="text-muted-mm small mb-0">@{{ user.username }} • {{ user.email }}</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Edit Profile -->
+        <div class="col-lg-5">
+            <div class="mm-card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="bi bi-person-gear text-primary-mm me-2"></i>Update Profile</h5>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">First Name</label>
+                            {{ user_form.first_name }}
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Last Name</label>
+                            {{ user_form.last_name }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Email</label>
+                            {{ user_form.email }}
+                            {% if user_form.email.errors %}<div class="text-danger small mt-1">{{ user_form.email.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Phone</label>
+                            {{ profile_form.phone }}
+                            {% if profile_form.phone.errors %}<div class="text-danger small mt-1">{{ profile_form.phone.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Default City</label>
+                            {{ profile_form.default_city }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Bio / Food Preference</label>
+                            {{ profile_form.bio }}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-mm rounded-pill px-4">Save Changes</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Saved Delivery Addresses & Recent Orders -->
+        <div class="col-lg-7">
+            <div class="mm-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-geo-alt-fill text-primary-mm me-2"></i>Saved Addresses</h5>
+                    <a href="{% url 'accounts:add_address' %}" class="btn btn-sm btn-mm rounded-pill px-3">
+                        <i class="bi bi-plus-lg me-1"></i>Add Address
+                    </a>
+                </div>
+                {% if addresses %}
+                    <div class="row g-3">
+                        {% for addr in addresses %}
+                            <div class="col-md-6">
+                                <div class="border rounded-3 p-3 h-100 {% if addr.is_default %}border-danger bg-soft-mm{% endif %}">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="fw-bold small">{{ addr.label }}</span>
+                                        {% if addr.is_default %}
+                                            <span class="badge bg-danger rounded-pill">Default</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="small fw-semibold">{{ addr.recipient_name }}</div>
+                                    <div class="small text-muted-mm">{{ addr.address_line }}{% if addr.landmark %}, {{ addr.landmark }}{% endif %}</div>
+                                    <div class="small text-muted-mm mb-2">{{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}</div>
+                                    <div class="small text-muted-mm mb-2"><i class="bi bi-telephone me-1"></i>{{ addr.phone }}</div>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <a href="{% url 'accounts:edit_address' addr.pk %}" class="btn btn-sm btn-light border">Edit</a>
+                                        {% if not addr.is_default %}
+                                            <form method="post" action="{% url 'accounts:set_default_address' addr.pk %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-outline-success">Set Default</button>
+                                            </form>
+                                        {% endif %}
+                                        <form method="post" action="{% url 'accounts:delete_address' addr.pk %}" data-confirm="Delete this address?">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted-mm small mb-0">No saved delivery addresses yet. Add one for faster checkout!</p>
+                {% endif %}
+            </div>
+
+            <div class="mm-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-receipt text-primary-mm me-2"></i>Recent Orders</h5>
+                    <a href="{% url 'orders:order_history' %}" class="small text-primary-mm fw-bold">View All</a>
+                </div>
+                {% if recent_orders %}
+                    <div class="list-group list-group-flush">
+                        {% for order in recent_orders %}
+                            <a href="{% url 'orders:order_detail' order.order_id %}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold small">{{ order.order_id }}</div>
+                                    <div class="text-muted-mm" style="font-size: 0.78rem;">{{ order.created_at|date:"d M Y, h:i A" }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold small">₹{{ order.final_amount }}</div>
+                                    <span class="badge badge-status-{{ order.order_status }} rounded-pill">{{ order.get_order_status_display }}</span>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted-mm small mb-0">No orders placed yet. <a href="{% url 'menu:menu' %}" class="text-primary-mm fw-bold">Order your first meal!</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

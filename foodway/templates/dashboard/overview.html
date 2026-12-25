@@ -1,0 +1,149 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block title %}Admin Overview — MealMet{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Dashboard Overview</h2>
+        <p class="text-muted-mm small mb-0">Welcome back, {{ user.first_name|default:user.username }}. Here's what's cooking at MealMet.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'dashboard:food_create' %}" class="btn btn-mm btn-sm rounded-pill px-3"><i class="bi bi-plus-lg me-1"></i>Add Food</a>
+        <a href="{% url 'dashboard:coupon_create' %}" class="btn btn-mm-outline btn-sm rounded-pill px-3"><i class="bi bi-tag me-1"></i>New Coupon</a>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="mm-kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="small text-muted-mm">Total Revenue</div>
+                <div class="fs-3 fw-bold">₹{{ total_revenue|floatformat:0 }}</div>
+                <div class="small text-success">₹{{ total_discount_given|floatformat:0 }} discounts</div>
+            </div>
+            <div class="mm-kpi-icon bg-success-subtle text-success"><i class="bi bi-currency-rupee"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="mm-kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="small text-muted-mm">Total Orders</div>
+                <div class="fs-3 fw-bold">{{ total_orders }}</div>
+                <div class="small text-primary-mm">{{ today_orders }} today</div>
+            </div>
+            <div class="mm-kpi-icon bg-soft-mm text-primary-mm"><i class="bi bi-bag-check-fill"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="mm-kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="small text-muted-mm">Registered Users</div>
+                <div class="fs-3 fw-bold">{{ total_users }}</div>
+                <div class="small text-muted-mm">{{ unread_messages }} unread msgs</div>
+            </div>
+            <div class="mm-kpi-icon bg-info-subtle text-info"><i class="bi bi-people-fill"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="mm-kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="small text-muted-mm">Menu &amp; Coupons</div>
+                <div class="fs-3 fw-bold">{{ total_foods }}</div>
+                <div class="small text-warning">{{ active_coupons }} active coupons</div>
+            </div>
+            <div class="mm-kpi-icon bg-warning-subtle text-warning"><i class="bi bi-egg-fried"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart & Status Breakdown -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="mm-card p-4 h-100">
+            <h5 class="fw-bold mb-3">Last 7 Days Sales (₹)</h5>
+            <canvas id="salesChart" height="110"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="mm-card p-4 h-100">
+            <h5 class="fw-bold mb-3">Orders by Status</h5>
+            <div class="d-grid gap-2">
+                {% for code, label, count in status_breakdown %}
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light">
+                        <span class="badge badge-status-{{ code }} rounded-pill px-3">{{ label }}</span>
+                        <span class="fw-bold">{{ count }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Orders Table -->
+<div class="mm-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Recent Orders</h5>
+        <a href="{% url 'dashboard:orders_list' %}" class="small text-primary-mm fw-bold">View All Orders</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Coupon</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                    <tr>
+                        <td class="fw-bold">{{ order.order_id }}</td>
+                        <td>{{ order.full_name }}</td>
+                        <td class="fw-bold">₹{{ order.final_amount|floatformat:2 }}</td>
+                        <td>{% if order.coupon_code_snapshot %}<span class="badge bg-success-subtle text-success">{{ order.coupon_code_snapshot }}</span>{% else %}—{% endif %}</td>
+                        <td>{{ order.get_payment_method_display }}</td>
+                        <td><span class="badge badge-status-{{ order.order_status }} rounded-pill">{{ order.get_order_status_display }}</span></td>
+                        <td class="text-muted">{{ order.created_at|date:"d M, h:i A" }}</td>
+                        <td><a href="{% url 'dashboard:order_detail' order.order_id %}" class="btn btn-sm btn-light border">Manage</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">No orders yet. Place a test order from the storefront!</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+    const ctx = document.getElementById('salesChart');
+    if (ctx && typeof Chart !== 'undefined') {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: {{ chart_labels|safe }},
+                datasets: [{
+                    label: 'Revenue (₹)',
+                    data: {{ chart_revenue|safe }},
+                    backgroundColor: 'rgba(232, 74, 39, 0.85)',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+</script>
+{% endblock %}

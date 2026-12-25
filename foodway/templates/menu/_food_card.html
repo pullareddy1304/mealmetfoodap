@@ -1,0 +1,46 @@
+<div class="mm-food-card">
+    <div class="mm-food-img-wrap">
+        <a href="{% url 'menu:food_detail' food.slug %}">
+            <img src="{{ food.get_image_url }}" alt="{{ food.name }}" loading="lazy">
+        </a>
+        {% if food.discount_percent %}
+            <span class="mm-food-discount-badge">{{ food.discount_percent }}% OFF</span>
+        {% endif %}
+        {% if food.is_bestseller %}
+            <span class="mm-food-bestseller"><i class="bi bi-award-fill me-1"></i>Bestseller</span>
+        {% endif %}
+        <span class="mm-rating-pill">
+            <i class="bi bi-star-fill text-warning"></i>{{ food.rating }}
+        </span>
+    </div>
+    <div class="mm-food-body">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+            <div class="d-flex align-items-center gap-2">
+                <span class="{% if food.is_veg %}mm-veg-mark{% else %}mm-nonveg-mark{% endif %}" title="{% if food.is_veg %}Vegetarian{% else %}Non-Vegetarian{% endif %}"></span>
+                <span class="small text-muted-mm fw-semibold">{{ food.category.name }}</span>
+            </div>
+            <span class="small text-muted-mm"><i class="bi bi-clock me-1"></i>{{ food.prep_time_mins }}m</span>
+        </div>
+        <a href="{% url 'menu:food_detail' food.slug %}" class="mm-food-title mb-1">{{ food.name }}</a>
+        {% if food.restaurant %}
+            <div class="small text-primary-mm fw-semibold mb-1">{{ food.restaurant.name }}</div>
+        {% endif %}
+        <p class="mm-food-desc">{{ food.description }}</p>
+
+        <div class="mt-auto d-flex align-items-center justify-content-between gap-2 pt-2 border-top border-light">
+            <div>
+                <span class="mm-price">₹{{ food.price|floatformat:0 }}</span>
+                {% if food.original_price %}
+                    <span class="mm-price-old">₹{{ food.original_price|floatformat:0 }}</span>
+                {% endif %}
+            </div>
+            <form method="post" action="{% url 'orders:add_to_cart' food.id %}" class="js-add-to-cart">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn btn-mm btn-sm rounded-pill px-3 py-1">
+                    <i class="bi bi-plus-lg me-1"></i>Add
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

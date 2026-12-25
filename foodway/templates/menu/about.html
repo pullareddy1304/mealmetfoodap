@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us — MealMet{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row g-5 align-items-center mb-5">
+        <div class="col-lg-6">
+            <span class="mm-section-tag">Our Story</span>
+            <h1 class="display-5 fw-bold mb-3">Bringing India's Favourite Flavours to Your Doorstep</h1>
+            <p class="lead text-muted-mm mb-3">
+                <strong>MealMet</strong> was crafted to make ordering extraordinary food effortless, transparent, and genuinely rewarding.
+            </p>
+            <p class="text-muted-mm mb-4">
+                From slow-cooked Hyderabadi biryanis and wood-fired sourdough pizzas to crisp ghee-roast masala dosas, we partner with beloved local kitchens that prioritize fresh ingredients, hygienic cooking, and lightning-fast delivery. Every coupon code you see is validated securely on our backend — zero tricks, real savings.
+            </p>
+            <div class="d-flex gap-3">
+                <a href="{% url 'menu:menu' %}" class="btn btn-mm rounded-pill px-4">Explore Menu</a>
+                <a href="{% url 'orders:offers' %}" class="btn btn-mm-outline rounded-pill px-4">See Offers</a>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <img src="{% static 'images/hero_spread.jpg' %}" alt="MealMet Kitchen Feast" class="img-fluid rounded-4 shadow">
+        </div>
+    </div>
+
+    <div class="row g-4 text-center mb-5">
+        <div class="col-md-4">
+            <div class="mm-card p-4">
+                <div class="display-5 fw-bold text-primary-mm">{{ stats.restaurants }}+</div>
+                <div class="fw-semibold">Partner Kitchens</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mm-card p-4">
+                <div class="display-5 fw-bold text-success">{{ stats.dishes }}+</div>
+                <div class="fw-semibold">Handcrafted Dishes</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mm-card p-4">
+                <div class="display-5 fw-bold text-warning">{{ stats.categories }}</div>
+                <div class="fw-semibold">Signature Categories</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

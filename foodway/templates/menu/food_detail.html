@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ food.name }} — MealMet{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'menu:home' %}" class="text-primary-mm">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'menu:menu' %}?category={{ food.category.slug }}" class="text-primary-mm">{{ food.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ food.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="mm-card p-4 p-lg-5 mb-5">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-6">
+                <div class="rounded-4 overflow-hidden shadow-sm position-relative" style="max-height: 410px;">
+                    <img src="{{ food.get_image_url }}" alt="{{ food.name }}" class="w-100 h-100 object-fit-cover" style="min-height: 320px;">
+                    {% if food.discount_percent %}
+                        <span class="mm-food-discount-badge fs-6 px-3 py-2">{{ food.discount_percent }}% OFF</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="{% if food.is_veg %}mm-veg-mark{% else %}mm-nonveg-mark{% endif %}"></span>
+                    <span class="badge bg-soft-mm text-primary-mm rounded-pill px-3">{{ food.category.name }}</span>
+                    {% if food.is_bestseller %}
+                        <span class="badge bg-warning text-dark rounded-pill px-3"><i class="bi bi-award-fill me-1"></i>Bestseller</span>
+                    {% endif %}
+                </div>
+                <h1 class="mb-2">{{ food.name }}</h1>
+                {% if food.restaurant %}
+                    <p class="text-primary-mm fw-semibold mb-3">
+                        <i class="bi bi-shop me-1"></i>{{ food.restaurant.name }} • {{ food.restaurant.area }}
+                    </p>
+                {% endif %}
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="badge bg-success fs-6 px-3 py-2 rounded-pill">
+                        <i class="bi bi-star-fill me-1 text-warning"></i>{{ food.rating }}
+                    </span>
+                    <span class="text-muted-mm small">{{ food.review_count }} verified ratings</span>
+                    <span class="text-muted-mm small"><i class="bi bi-clock me-1"></i>{{ food.prep_time_mins }} mins prep</span>
+                </div>
+                <p class="text-muted-mm mb-4">{{ food.description }}</p>
+
+                <div class="d-flex align-items-baseline gap-2 mb-4">
+                    <span class="display-6 fw-bold">₹{{ food.price|floatformat:2 }}</span>
+                    {% if food.original_price %}
+                        <span class="fs-5 text-muted text-decoration-line-through">₹{{ food.original_price|floatformat:2 }}</span>
+                    {% endif %}
+                </div>
+
+                {% if food.is_available %}
+                    <form method="post" action="{% url 'orders:add_to_cart' food.id %}" class="d-flex flex-wrap align-items-center gap-3">
+                        {% csrf_token %}
+                        <div style="width: 110px;">
+                            <label class="form-label small text-muted-mm mb-1">Quantity</label>
+                            <input type="number" name="quantity" value="1" min="1" max="20" class="form-control form-control-lg text-center fw-bold">
+                        </div>
+                        <div class="pt-4">
+                            <button type="submit" class="btn btn-mm btn-lg rounded-pill px-5">
+                                <i class="bi bi-bag-plus-fill me-2"></i>Add to Cart
+                            </button>
+                        </div>
+                    </form>
+                {% else %}
+                    <div class="alert alert-warning rounded-3">This dish is currently sold out. Please check back soon!</div>
+                {% endif %}
+
+                <div class="mt-4 p-3 rounded-3 bg-soft-mm small">
+                    <i class="bi bi-tag-fill text-primary-mm me-2"></i>
+                    Save more at checkout with <strong>WELCOME50</strong>, <strong>FOOD10</strong>, <strong>MEAL20</strong>, <strong>FIRSTORDER</strong>, or <strong>SAVE100</strong>!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if related_foods %}
+        <section>
+            <h3 class="fw-bold mb-3">More in {{ food.category.name }}</h3>
+            <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
+                {% for item in related_foods %}
+                    <div class="col">
+                        {% include 'menu/_food_card.html' with food=item %}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

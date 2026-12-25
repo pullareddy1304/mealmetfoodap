@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Cart — MealMet{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="mm-section-tag">Review Order</span>
+            <h1 class="mb-0">Shopping Cart</h1>
+        </div>
+        <a href="{% url 'menu:menu' %}" class="btn btn-mm-outline btn-sm rounded-pill px-3">
+            <i class="bi bi-plus-lg me-1"></i>Add More Food
+        </a>
+    </div>
+
+    {% if totals.items %}
+        <div class="row g-4">
+            <!-- Cart Items -->
+            <div class="col-lg-8">
+                {% if totals.free_delivery_remaining > 0 %}
+                    <div class="alert alert-info border-0 rounded-4 shadow-sm d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-truck fs-5"></i>
+                        <div>Add <strong>₹{{ totals.free_delivery_remaining|floatformat:0 }}</strong> more to unlock <strong>FREE Delivery</strong>!</div>
+                    </div>
+                {% else %}
+                    <div class="alert alert-success border-0 rounded-4 shadow-sm d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-check-circle-fill fs-5"></i>
+                        <div>Awesome! You unlocked <strong>FREE Delivery</strong> on this order.</div>
+                    </div>
+                {% endif %}
+
+                <div class="mm-card p-3 p-md-4 mb-4">
+                    {% for item in totals.items %}
+                        <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3 py-3 {% if not forloop.last %}border-bottom{% endif %}">
+                            <img src="{{ item.food_item.get_image_url }}" alt="{{ item.food_item.name }}" class="rounded-3 object-fit-cover flex-shrink-0" style="width: 84px; height: 84px;">
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="{% if item.food_item.is_veg %}mm-veg-mark{% else %}mm-nonveg-mark{% endif %}"></span>
+                                    <a href="{% url 'menu:food_detail' item.food_item.slug %}" class="fw-bold">{{ item.food_item.name }}</a>
+                                </div>
+                                <div class="small text-muted-mm mb-1">
+                                    {{ item.food_item.category.name }} • ₹{{ item.food_item.price|floatformat:2 }} each
+                                </div>
+                                {% if not item.food_item.is_available %}
+                                    <span class="badge bg-danger">Currently Unavailable</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="mm-qty-group">
+                                    <form method="post" action="{% url 'orders:update_cart_item' item.id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="decrease">
+                                        <button type="submit" class="mm-qty-btn" aria-label="Decrease quantity">−</button>
+                                    </form>
+                                    <span class="mm-qty-val">{{ item.quantity }}</span>
+                                    <form method="post" action="{% url 'orders:update_cart_item' item.id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="increase">
+                                        <button type="submit" class="mm-qty-btn" aria-label="Increase quantity">+</button>
+                                    </form>
+                                </div>
+
+                                <div class="fw-bold text-end" style="min-width: 78px;">
+                                    ₹{{ item.line_total|floatformat:2 }}
+                                </div>
+
+                                <form method="post" action="{% url 'orders:remove_cart_item' item.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle" title="Remove item">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Available Coupons Quick Picker -->
+                <div class="mm-card p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-tag-fill text-primary-mm me-2"></i>Available Coupons for You</h5>
+                    <div class="row g-3">
+                        {% for entry in available_coupons %}
+                            <div class="col-md-6">
+                                <div class="border rounded-3 p-3 h-100 {% if totals.applied_coupon and totals.applied_coupon.pk == entry.coupon.pk %}border-success bg-success-subtle{% elif entry.is_eligible %}border-danger-subtle{% else %}opacity-75 bg-light{% endif %}">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="mm-coupon-code py-1 px-2 small">{{ entry.coupon.code }}</span>
+                                        <span class="small fw-bold text-success">{{ entry.coupon.short_benefit }}</span>
+                                    </div>
+                                    <div class="small fw-semibold">{{ entry.coupon.title }}</div>
+                                    {% if entry.is_eligible %}
+                                        <div class="d-flex justify-content-between align-items-center mt-2">
+                                            <span class="small text-success fw-bold">Save ₹{{ entry.estimated_discount|floatformat:2 }}</span>
+                                            {% if totals.applied_coupon and totals.applied_coupon.pk == entry.coupon.pk %}
+                                                <span class="badge bg-success"><i class="bi bi-check-lg me-1"></i>Applied</span>
+                                            {% else %}
+                                                <form method="post" action="{% url 'orders:apply_coupon' %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="coupon_code" value="{{ entry.coupon.code }}">
+                                                    <input type="hidden" name="next" value="{% url 'orders:cart' %}">
+                                                    <button type="submit" class="btn btn-sm btn-mm rounded-pill px-3">Apply</button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    {% else %}
+                                        <div class="small text-muted-mm mt-1">{{ entry.ineligible_reason }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bill Summary -->
+            <div class="col-lg-4">
+                <div class="mm-card p-4 position-sticky" style="top: 90px;">
+                    <h5 class="fw-bold mb-3">Coupon Code</h5>
+                    {% if totals.applied_coupon %}
+                        <div class="d-flex justify-content-between align-items-center p-3 rounded-3 bg-success-subtle border border-success mb-3">
+                            <div>
+                                <div class="fw-bold text-success"><i class="bi bi-patch-check-fill me-1"></i>{{ totals.applied_coupon.code }}</div>
+                                <div class="small text-success">You saved ₹{{ totals.discount_amount|floatformat:2 }}!</div>
+                            </div>
+                            <form method="post" action="{% url 'orders:remove_coupon' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{% url 'orders:cart' %}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Remove</button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <form method="post" action="{% url 'orders:apply_coupon' %}" class="mb-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'orders:cart' %}">
+                            <div class="input-group">
+                                <input type="text" name="coupon_code" class="form-control text-uppercase fw-semibold" placeholder="Enter code (e.g. WELCOME50)" required>
+                                <button type="submit" class="btn btn-mm">Apply</button>
+                            </div>
+                        </form>
+                    {% endif %}
+
+                    <hr>
+                    <h5 class="fw-bold mb-3">Bill Details</h5>
+                    <div class="d-flex justify-content-between mb-2 small">
+                        <span class="text-muted-mm">Item Subtotal ({{ totals.item_count }} item{{ totals.item_count|pluralize }})</span>
+                        <span class="fw-semibold">₹{{ totals.subtotal|floatformat:2 }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 small">
+                        <span class="text-muted-mm">Delivery Charge</span>
+                        {% if totals.delivery_charge == 0 %}
+                            <span class="fw-bold text-success">FREE</span>
+                        {% else %}
+                            <span class="fw-semibold">₹{{ totals.delivery_charge|floatformat:2 }}</span>
+                        {% endif %}
+                    </div>
+                    {% if totals.discount_amount > 0 %}
+                        <div class="d-flex justify-content-between mb-2 small text-success fw-bold">
+                            <span>Coupon Discount ({{ totals.applied_coupon.code }})</span>
+                            <span>−₹{{ totals.discount_amount|floatformat:2 }}</span>
+                        </div>
+                    {% endif %}
+
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="fw-bold fs-5">To Pay</span>
+                        <span class="fw-bold fs-4 text-primary-mm">₹{{ totals.final_amount|floatformat:2 }}</span>
+                    </div>
+
+                    <a href="{% url 'orders:checkout' %}" class="btn btn-mm w-100 py-2 rounded-pill fs-6">
+                        Proceed to Checkout <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                    <div class="text-center small text-muted-mm mt-3">
+                        <i class="bi bi-shield-lock-fill text-success me-1"></i>All prices &amp; discounts verified securely on server
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="mm-card p-5 text-center my-4">
+            <i class="bi bi-bag-x display-1 text-muted mb-3 d-block"></i>
+            <h3 class="fw-bold">Your cart is empty</h3>
+            <p class="text-muted-mm mb-4">Looks like you haven't added any tasty dishes yet. Let's fix that!</p>
+            <a href="{% url 'menu:menu' %}" class="btn btn-mm btn-lg rounded-pill px-5">Explore Menu</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

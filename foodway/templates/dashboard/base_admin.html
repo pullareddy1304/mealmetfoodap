@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Dashboard — MealMet{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/mealmet.css' %}" rel="stylesheet">
+</head>
+<body>
+<div class="mm-admin-wrapper">
+    <aside class="mm-admin-sidebar">
+        <a href="{% url 'dashboard:overview' %}" class="mm-brand text-white mb-4 px-2">
+            <span class="mm-brand-icon"><i class="bi bi-fire"></i></span>
+            <span>Meal<span class="accent">Met</span> <small class="text-white-50 fs-6 fw-normal">Admin</small></span>
+        </a>
+
+        <nav class="d-flex flex-column flex-grow-1">
+            <a href="{% url 'dashboard:overview' %}" class="mm-admin-link {% if request.resolver_match.url_name == 'overview' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i>Overview
+            </a>
+            <a href="{% url 'dashboard:orders_list' %}" class="mm-admin-link {% if 'order' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-receipt-cutoff"></i>Orders
+            </a>
+            <a href="{% url 'dashboard:foods_list' %}" class="mm-admin-link {% if 'food' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-egg-fried"></i>Food Items
+            </a>
+            <a href="{% url 'dashboard:categories_list' %}" class="mm-admin-link {% if 'categor' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-grid-fill"></i>Categories
+            </a>
+            <a href="{% url 'dashboard:restaurants_list' %}" class="mm-admin-link {% if 'restaurant' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-shop"></i>Restaurants
+            </a>
+            <a href="{% url 'dashboard:coupons_list' %}" class="mm-admin-link {% if 'coupon' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-tag-fill"></i>Coupons
+            </a>
+            <a href="{% url 'dashboard:users_list' %}" class="mm-admin-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-people-fill"></i>Users
+            </a>
+            <a href="{% url 'dashboard:sales_report' %}" class="mm-admin-link {% if 'sales' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-graph-up-arrow"></i>Sales Reports
+            </a>
+            <a href="{% url 'dashboard:messages_list' %}" class="mm-admin-link {% if 'message' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-envelope-fill"></i>Messages
+            </a>
+        </nav>
+
+        <div class="pt-3 border-top border-secondary border-opacity-25 d-grid gap-2">
+            <a href="{% url 'menu:home' %}" class="mm-admin-link">
+                <i class="bi bi-globe"></i>View Storefront
+            </a>
+            <a href="/django-admin/" class="mm-admin-link">
+                <i class="bi bi-sliders"></i>Django Admin
+            </a>
+            <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="mm-admin-link border-0 bg-transparent w-100 text-start text-danger">
+                    <i class="bi bi-box-arrow-right"></i>Logout
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="mm-admin-content">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show rounded-3 border-0 shadow-sm">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block admin_content %}{% endblock %}
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/mealmet.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

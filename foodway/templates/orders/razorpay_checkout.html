@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Razorpay Test Payment — {{ order.order_id }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="mm-card p-4 p-lg-5 text-center">
+                <div class="mm-kpi-icon bg-soft-mm text-primary-mm mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.8rem;">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-2 fw-bold">RAZORPAY TEST MODE</span>
+                <h3 class="fw-bold mb-1">Complete Your Payment</h3>
+                <p class="small text-muted-mm mb-4">Order ID: <strong>{{ order.order_id }}</strong></p>
+
+                <div class="bg-light rounded-4 p-3 mb-4">
+                    <div class="small text-muted-mm">Final Payable Amount</div>
+                    <div class="display-6 fw-bold text-primary-mm">₹{{ order.final_amount|floatformat:2 }}</div>
+                    {% if order.discount_amount > 0 %}
+                        <div class="small text-success fw-semibold mt-1">
+                            Includes ₹{{ order.discount_amount|floatformat:2 }} coupon savings ({{ order.coupon_code_snapshot }})
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if is_simulated %}
+                    <div class="alert alert-info small text-start rounded-3 mb-4">
+                        <i class="bi bi-info-circle-fill me-1"></i>
+                        <strong>Demo Test Mode Active:</strong> No real Razorpay API keys are configured in environment variables yet. You can simulate a test payment outcome below to verify the complete order flow. No card details are collected or stored.
+                    </div>
+                    <form method="post" action="{% url 'orders:razorpay_simulate' order.order_id %}" class="d-grid gap-2">
+                        {% csrf_token %}
+                        <button type="submit" name="outcome" value="success" class="btn btn-success btn-lg rounded-pill">
+                            <i class="bi bi-check-circle-fill me-2"></i>Simulate Test Payment Success
+                        </button>
+                        <button type="submit" name="outcome" value="fail" class="btn btn-outline-danger rounded-pill">
+                            <i class="bi bi-x-circle me-2"></i>Simulate Failed Payment
+                        </button>
+                    </form>
+                {% else %}
+                    <button id="rzp-button" type="button" class="btn btn-mm btn-lg w-100 rounded-pill">
+                        <i class="bi bi-lock-fill me-2"></i>Pay ₹{{ order.final_amount|floatformat:2 }} with Razorpay
+                    </button>
+                    <form id="rzp-verify-form" method="post" action="{% url 'orders:razorpay_verify' order.order_id %}" class="d-none">
+                        {% csrf_token %}
+                        <input type="hidden" name="razorpay_order_id" id="rzp_order_id">
+                        <input type="hidden" name="razorpay_payment_id" id="rzp_payment_id">
+                        <input type="hidden" name="razorpay_signature" id="rzp_signature">
+                    </form>
+                    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+                    <script>
+                        document.getElementById('rzp-button').addEventListener('click', function () {
+                            const options = {
+                                key: '{{ razorpay_key_id }}',
+                                amount: {{ amount_paise }},
+                                currency: 'INR',
+                                name: 'MealMet Food Delivery',
+                                description: 'Order {{ order.order_id }}',
+                                order_id: '{{ payment.gateway_order_id }}',
+                                prefill: {
+                                    name: '{{ order.full_name|escapejs }}',
+                                    email: '{{ order.email|escapejs }}',
+                                    contact: '{{ order.phone|escapejs }}'
+                                },
+                                theme: { color: '#E84A27' },
+                                handler: function (response) {
+                                    document.getElementById('rzp_order_id').value = response.razorpay_order_id;
+                                    document.getElementById('rzp_payment_id').value = response.razorpay_payment_id;
+                                    document.getElementById('rzp_signature').value = response.razorpay_signature;
+                                    document.getElementById('rzp-verify-form').submit();
+                                }
+                            };
+                            new Razorpay(options).open();
+                        });
+                    </script>
+                {% endif %}
+
+                <div class="mt-4">
+                    <a href="{% url 'orders:order_detail' order.order_id %}" class="small text-muted-mm">View Order Details</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

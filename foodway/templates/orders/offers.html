@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Offers & Coupons — MealMet{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="mm-banner-primary mb-5 p-4 p-lg-5">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-2 mb-3 fw-bold">
+                    <i class="bi bi-tag-fill me-1"></i>MEALMET COUPON ZONE
+                </span>
+                <h1 class="display-5 fw-bold mb-2">Exclusive Offers &amp; Promo Codes</h1>
+                <p class="mb-0 text-white text-opacity-75">
+                    Every discount is calculated &amp; verified directly on our secure Django backend. One-time limits, expiry dates &amp; minimum order requirements apply transparently.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                {% if user.is_authenticated %}
+                    <div class="bg-white bg-opacity-10 rounded-4 p-3 d-inline-block text-start">
+                        <div class="small text-white-50">Your Current Cart Subtotal</div>
+                        <div class="fs-3 fw-bold">₹{{ user_subtotal|floatformat:2 }}</div>
+                        <a href="{% url 'orders:cart' %}" class="btn btn-light btn-sm rounded-pill fw-bold mt-2">Go to Cart</a>
+                    </div>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}?next={% url 'orders:offers' %}" class="btn btn-light fw-bold rounded-pill px-4">
+                        Login to Check Eligibility
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for entry in offer_cards %}
+            {% with coupon=entry.coupon %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="mm-coupon-card">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-success-subtle text-success fw-bold rounded-pill px-3 py-2">
+                                {{ coupon.short_benefit }}
+                            </span>
+                            {% if coupon.is_first_order_only %}
+                                <span class="badge bg-warning text-dark rounded-pill">First Order Only</span>
+                            {% elif coupon.is_featured_offer %}
+                                <span class="badge bg-soft-mm text-primary-mm rounded-pill">Popular</span>
+                            {% endif %}
+                        </div>
+
+                        <h5 class="fw-bold mb-1">{{ coupon.title }}</h5>
+                        <p class="small text-muted-mm mb-3">{{ coupon.description }}</p>
+
+                        <ul class="list-unstyled small text-muted-mm d-grid gap-1 mb-3">
+                            <li><i class="bi bi-cart-check text-primary-mm me-2"></i>Min order: <strong>₹{{ coupon.min_order_amount|floatformat:0 }}</strong></li>
+                            {% if coupon.max_discount_amount %}
+                                <li><i class="bi bi-shield-check text-success me-2"></i>Max discount: <strong>₹{{ coupon.max_discount_amount|floatformat:0 }}</strong></li>
+                            {% endif %}
+                            <li><i class="bi bi-person-check text-info me-2"></i>Usage: <strong>{{ coupon.per_user_limit }} time(s) per user</strong></li>
+                            <li><i class="bi bi-calendar-event text-warning me-2"></i>Valid till: <strong>{{ coupon.valid_until|date:"d M Y" }}</strong></li>
+                        </ul>
+
+                        <div class="mt-auto">
+                            {% if user.is_authenticated %}
+                                {% if entry.is_eligible %}
+                                    <div class="alert alert-success py-1 px-2 small mb-2 rounded-3">
+                                        <i class="bi bi-check-circle-fill me-1"></i>Save <strong>₹{{ entry.estimated_discount|floatformat:2 }}</strong> right now!
+                                    </div>
+                                {% else %}
+                                    <div class="small text-muted-mm mb-2">
+                                        <i class="bi bi-info-circle me-1"></i>{{ entry.ineligible_reason }}
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+
+                            <div class="d-flex justify-content-between align-items-center gap-2 pt-2 border-top border-light">
+                                <span class="mm-coupon-code">{{ coupon.code }}</span>
+                                <div class="d-flex gap-1">
+                                    <button type="button" class="btn btn-sm btn-light border rounded-pill" data-copy-coupon="{{ coupon.code }}">
+                                        <i class="bi bi-copy"></i>
+                                    </button>
+                                    {% if user.is_authenticated and entry.is_eligible %}
+                                        <form method="post" action="{% url 'orders:apply_coupon' %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="coupon_code" value="{{ coupon.code }}">
+                                            <input type="hidden" name="next" value="{% url 'orders:cart' %}">
+                                            <button type="submit" class="btn btn-sm btn-mm rounded-pill px-3">Apply</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endwith %}
+        {% empty %}
+            <div class="col-12">
+                <div class="mm-card p-5 text-center">
+                    <p class="text-muted-mm mb-0">No active coupons right now. Check back soon!</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

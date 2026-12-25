@@ -1,0 +1,77 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block title %}Order {{ order.order_id }} — MealMet Admin{% endblock %}
+
+{% block admin_content %}
+<a href="{% url 'dashboard:orders_list' %}" class="small text-primary-mm fw-semibold"><i class="bi bi-arrow-left me-1"></i>Back to Orders</a>
+<div class="d-flex justify-content-between align-items-center mt-1 mb-4">
+    <h2 class="fw-bold mb-0">Order {{ order.order_id }}</h2>
+    <span class="badge badge-status-{{ order.order_status }} fs-6 rounded-pill px-3 py-2">{{ order.get_order_status_display }}</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="mm-card p-4 mb-4">
+            <h5 class="fw-bold mb-3">Ordered Items</h5>
+            <table class="table table-sm mb-0 small">
+                <thead class="table-light">
+                    <tr><th>Item</th><th>Qty</th><th>Price</th><th class="text-end">Total</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.item_name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>₹{{ item.item_price|floatformat:2 }}</td>
+                            <td class="text-end fw-bold">₹{{ item.line_total|floatformat:2 }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <hr>
+            <div class="small d-grid gap-1">
+                <div class="d-flex justify-content-between"><span>Subtotal</span><span>₹{{ order.subtotal|floatformat:2 }}</span></div>
+                <div class="d-flex justify-content-between"><span>Delivery</span><span>₹{{ order.delivery_charge|floatformat:2 }}</span></div>
+                <div class="d-flex justify-content-between text-success fw-bold"><span>Discount {% if order.coupon_code_snapshot %}({{ order.coupon_code_snapshot }}){% endif %}</span><span>−₹{{ order.discount_amount|floatformat:2 }}</span></div>
+                <div class="d-flex justify-content-between fs-5 fw-bold mt-2"><span>Final Payable</span><span class="text-primary-mm">₹{{ order.final_amount|floatformat:2 }}</span></div>
+            </div>
+        </div>
+
+        <div class="mm-card p-4">
+            <h5 class="fw-bold mb-2">Customer &amp; Delivery</h5>
+            <div class="small">
+                <div><strong>{{ order.full_name }}</strong> (@{{ order.user.username }})</div>
+                <div>{{ order.email }} • {{ order.phone }}</div>
+                <div class="mt-2 text-muted-mm">{{ order.address_line }}{% if order.landmark %}, {{ order.landmark }}{% endif %}, {{ order.city }}, {{ order.state }} - {{ order.pincode }}</div>
+                {% if order.delivery_notes %}<div class="mt-2"><em>Note: {{ order.delivery_notes }}</em></div>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="mm-card p-4">
+            <h5 class="fw-bold mb-3">Update Order Status</h5>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Order Status</label>
+                    {{ form.order_status }}
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Payment Status</label>
+                    {{ form.payment_status }}
+                </div>
+                <button type="submit" class="btn btn-mm w-100 rounded-pill">Save Status Update</button>
+            </form>
+            {% if payment %}
+                <hr>
+                <div class="small text-muted-mm">
+                    <div>Gateway: <strong>{{ payment.get_gateway_display }}</strong></div>
+                    {% if payment.gateway_order_id %}<div>Gateway Order ID: <code>{{ payment.gateway_order_id }}</code></div>{% endif %}
+                    {% if payment.gateway_payment_id %}<div>Payment Ref: <code>{{ payment.gateway_payment_id }}</code></div>{% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

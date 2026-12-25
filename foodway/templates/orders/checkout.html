@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout — MealMet{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="mb-4">
+        <span class="mm-section-tag">Almost There</span>
+        <h1 class="mb-0">Secure Checkout</h1>
+    </div>
+
+    <div class="row g-4">
+        <!-- Customer Details & Payment -->
+        <div class="col-lg-7">
+            {% if saved_addresses %}
+                <div class="mm-card p-4 mb-4">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-bookmark-check text-primary-mm me-2"></i>Quick-Fill Saved Address</h6>
+                    <div class="row g-2">
+                        {% for addr in saved_addresses %}
+                            <div class="col-md-6">
+                                <button type="button" class="w-100 text-start border rounded-3 p-3 bg-white"
+                                        data-fill-address
+                                        data-name="{{ addr.recipient_name }}"
+                                        data-phone="{{ addr.phone }}"
+                                        data-address="{{ addr.address_line }}"
+                                        data-landmark="{{ addr.landmark }}"
+                                        data-city="{{ addr.city }}"
+                                        data-state="{{ addr.state }}"
+                                        data-pincode="{{ addr.pincode }}">
+                                    <div class="fw-bold small">{{ addr.label }} — {{ addr.recipient_name }}</div>
+                                    <div class="small text-muted-mm text-truncate">{{ addr.address_line }}, {{ addr.city }}</div>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <form method="post" novalidate class="mm-card p-4 p-lg-5">
+                {% csrf_token %}
+                <h5 class="fw-bold mb-3"><i class="bi bi-person-lines-fill text-primary-mm me-2"></i>Delivery Details</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Full Name *</label>
+                        {{ form.full_name }}
+                        {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Phone Number *</label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Email *</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Full Delivery Address *</label>
+                        {{ form.address_line }}
+                        {% if form.address_line.errors %}<div class="text-danger small mt-1">{{ form.address_line.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Landmark</label>
+                        {{ form.landmark }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">City *</label>
+                        {{ form.city }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">State *</label>
+                        {{ form.state }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Pincode *</label>
+                        {{ form.pincode }}
+                        {% if form.pincode.errors %}<div class="text-danger small mt-1">{{ form.pincode.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Delivery Instructions</label>
+                        {{ form.delivery_notes }}
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            {{ form.save_address }}
+                            <label class="form-check-label small" for="{{ form.save_address.id_for_label }}">Save this address to my profile</label>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold mb-3"><i class="bi bi-credit-card-2-front-fill text-primary-mm me-2"></i>Payment Method</h5>
+                <div class="d-grid gap-2 mb-4">
+                    {% for choice in form.payment_method %}
+                        <label class="border rounded-3 p-3 d-flex align-items-center gap-3 cursor-pointer">
+                            {{ choice.tag }}
+                            <div>
+                                <div class="fw-bold small">{{ choice.choice_label }}</div>
+                                {% if 'Razorpay' in choice.choice_label %}
+                                    <div class="text-muted-mm" style="font-size: 0.78rem;">No card details are ever stored on MealMet servers.</div>
+                                {% else %}
+                                    <div class="text-muted-mm" style="font-size: 0.78rem;">Pay with cash or UPI upon delivery.</div>
+                                {% endif %}
+                            </div>
+                        </label>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-mm btn-lg w-100 rounded-pill py-3">
+                    <i class="bi bi-lock-fill me-2"></i>Place Order — ₹{{ totals.final_amount|floatformat:2 }}
+                </button>
+            </form>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-5">
+            <div class="mm-card p-4 position-sticky" style="top: 90px;">
+                <h5 class="fw-bold mb-3">Order Summary</h5>
+                <div class="mb-3" style="max-height: 260px; overflow-y: auto;">
+                    {% for item in totals.items %}
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-light">
+                            <div class="small">
+                                <span class="fw-bold">{{ item.quantity }}×</span> {{ item.food_item.name }}
+                            </div>
+                            <div class="small fw-semibold">₹{{ item.line_total|floatformat:2 }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Coupon Apply Inside Checkout -->
+                <div class="mb-3">
+                    {% if totals.applied_coupon %}
+                        <div class="d-flex justify-content-between align-items-center p-2 px-3 rounded-3 bg-success-subtle border border-success">
+                            <div class="small text-success fw-bold">
+                                <i class="bi bi-patch-check-fill me-1"></i>{{ totals.applied_coupon.code }} applied (−₹{{ totals.discount_amount|floatformat:2 }})
+                            </div>
+                            <form method="post" action="{% url 'orders:remove_coupon' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{% url 'orders:checkout' %}">
+                                <button type="submit" class="btn btn-sm text-danger fw-bold p-0">Remove</button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <form method="post" action="{% url 'orders:apply_coupon' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'orders:checkout' %}">
+                            <div class="input-group input-group-sm">
+                                <input type="text" name="coupon_code" class="form-control text-uppercase fw-semibold" placeholder="Promo code">
+                                <button type="submit" class="btn btn-mm">Apply</button>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted-mm">Subtotal</span>
+                    <span class="fw-semibold">₹{{ totals.subtotal|floatformat:2 }}</span>
+                </div>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted-mm">Delivery Charge</span>
+                    {% if totals.delivery_charge == 0 %}
+                        <span class="fw-bold text-success">FREE</span>
+                    {% else %}
+                        <span class="fw-semibold">₹{{ totals.delivery_charge|floatformat:2 }}</span>
+                    {% endif %}
+                </div>
+                {% if totals.discount_amount > 0 %}
+                    <div class="d-flex justify-content-between small text-success fw-bold mb-2">
+                        <span>Coupon Discount</span>
+                        <span>−₹{{ totals.discount_amount|floatformat:2 }}</span>
+                    </div>
+                {% endif %}
+                <hr>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-bold fs-5">Final Payable</span>
+                    <span class="fw-bold fs-4 text-primary-mm">₹{{ totals.final_amount|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

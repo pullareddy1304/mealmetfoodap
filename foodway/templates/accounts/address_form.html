@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit Address{% else %}Add Address{% endif %} — MealMet{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="mm-card p-4 p-lg-5">
+                <h3 class="fw-bold mb-4">
+                    <i class="bi bi-geo-alt-fill text-primary-mm me-2"></i>
+                    {% if is_edit %}Edit Delivery Address{% else %}Add New Delivery Address{% endif %}
+                </h3>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Label</label>
+                            {{ form.label }}
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Recipient Name *</label>
+                            {{ form.recipient_name }}
+                            {% if form.recipient_name.errors %}<div class="text-danger small mt-1">{{ form.recipient_name.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Phone Number *</label>
+                            {{ form.phone }}
+                            {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Address *</label>
+                            {{ form.address_line }}
+                            {% if form.address_line.errors %}<div class="text-danger small mt-1">{{ form.address_line.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Landmark</label>
+                            {{ form.landmark }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">City *</label>
+                            {{ form.city }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">State *</label>
+                            {{ form.state }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Pincode *</label>
+                            {{ form.pincode }}
+                            {% if form.pincode.errors %}<div class="text-danger small mt-1">{{ form.pincode.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                {{ form.is_default }}
+                                <label class="form-check-label small" for="{{ form.is_default.id_for_label }}">Make this my default delivery address</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-mm rounded-pill px-4">Save Address</button>
+                        <a href="{% url 'accounts:profile' %}" class="btn btn-light border rounded-pill px-4">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
