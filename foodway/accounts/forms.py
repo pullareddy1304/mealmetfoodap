@@ -33,10 +33,21 @@ class MealMetRegisterForm(BootstrapMixin, UserCreationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['username'].widget.attrs['placeholder'] = 'Choose a username'
+        self.fields['username'].widget.attrs['placeholder'] = 'e.g. pullareddy1304 (no spaces)'
+        self.fields['username'].widget.attrs['autocomplete'] = 'username'
         self.fields['password1'].widget.attrs['placeholder'] = 'Create a strong password'
+        self.fields['password1'].widget.attrs['autocomplete'] = 'new-password'
         self.fields['password2'].widget.attrs['placeholder'] = 'Confirm your password'
+        self.fields['password2'].widget.attrs['autocomplete'] = 'new-password'
         self._apply_bootstrap()
+
+    def clean_username(self):
+        username = self.cleaned_data['username'].strip()
+        if ' ' in username:
+            raise forms.ValidationError('Username cannot contain spaces. Try removing any spaces (e.g., pullareddy1304).')
+        if User.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError('This username is already taken. Please choose another one.')
+        return username
 
     def clean_email(self):
         email = self.cleaned_data['email'].strip().lower()
@@ -52,6 +63,7 @@ class MealMetRegisterForm(BootstrapMixin, UserCreationForm):
 
     def save(self, commit=True):
         user = super().save(commit=False)
+        user.username = self.cleaned_data['username'].strip()
         user.first_name = self.cleaned_data['first_name'].strip()
         user.last_name = self.cleaned_data['last_name'].strip()
         user.email = self.cleaned_data['email'].strip().lower()
@@ -64,11 +76,35 @@ class MealMetRegisterForm(BootstrapMixin, UserCreationForm):
 
 
 class MealMetLoginForm(BootstrapMixin, AuthenticationForm):
+    error_messages = {
+        'invalid_login': (
+            'Invalid username/email or password. Please check for extra spaces or capitalization and try again.'
+        ),
+        'inactive': 'This account is inactive.',
+    }
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['username'].widget.attrs['placeholder'] = 'Username'
+        self.fields['username'].label = 'Username or Email'
+        self.fields['username'].widget.attrs['placeholder'] = 'Username or email address'
+        self.fields['username'].widget.attrs['autocomplete'] = 'username'
         self.fields['password'].widget.attrs['placeholder'] = 'Password'
+        self.fields['password'].widget.attrs['autocomplete'] = 'current-password'
         self._apply_bootstrap()
+
+    def clean(self):
+        raw_identifier = (self.cleaned_data.get('username') or '').strip()
+        if raw_identifier:
+            matched_user = None
+            if '@' in raw_identifier:
+                matched_user = User.objects.filter(email__iexact=raw_identifier).first()
+            else:
+                matched_user = User.objects.filter(username__iexact=raw_identifier).first()
+            if matched_user:
+                self.cleaned_data['username'] = matched_user.username
+            else:
+                self.cleaned_data['username'] = raw_identifier
+        return super().clean()
 
 
 class UserUpdateForm(BootstrapMixin, forms.ModelForm):

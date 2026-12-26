@@ -10,12 +10,13 @@
                 <div class="text-center mb-4">
                     <span class="mm-brand-icon mx-auto mb-3"><i class="bi bi-fire"></i></span>
                     <h2 class="fw-bold mb-1">Welcome Back</h2>
-                    <p class="text-muted-mm small mb-0">Login to order hot meals &amp; unlock exclusive coupons</p>
+                    <p class="text-muted-mm small mb-0">Login with your username or email to order hot meals</p>
                 </div>
 
                 {% if form.non_field_errors %}
-                    <div class="alert alert-danger rounded-3 small">
-                        {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+                    <div class="alert alert-danger rounded-3 small d-flex align-items-start gap-2">
+                        <i class="bi bi-exclamation-octagon-fill mt-1"></i>
+                        <div>{% for err in form.non_field_errors %}{{ err }}{% endfor %}</div>
                     </div>
                 {% endif %}
 
@@ -23,14 +24,19 @@
                     {% csrf_token %}
                     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
                     <div class="mb-3">
-                        <label class="form-label fw-semibold small">Username</label>
+                        <label class="form-label fw-semibold small" for="{{ form.username.id_for_label }}">Username or Email</label>
                         {{ form.username }}
-                        {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>{% endif %}
+                        {% for err in form.username.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
                     </div>
                     <div class="mb-4">
-                        <label class="form-label fw-semibold small">Password</label>
-                        {{ form.password }}
-                        {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>{% endif %}
+                        <label class="form-label fw-semibold small" for="{{ form.password.id_for_label }}">Password</label>
+                        <div class="input-group">
+                            {{ form.password }}
+                            <button class="btn btn-outline-secondary" type="button" data-toggle-password="{{ form.password.id_for_label }}" aria-label="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        {% for err in form.password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
                     </div>
                     <button type="submit" class="btn btn-mm w-100 py-2 rounded-pill">
                         <i class="bi bi-box-arrow-in-right me-2"></i>Login to MealMet

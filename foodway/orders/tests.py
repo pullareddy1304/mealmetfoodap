@@ -275,3 +275,59 @@ class MealMetFullFlowTests(TestCase):
         }, follow=True)
         self.assertEqual(resp_c.status_code, 200)
         self.assertTrue(Coupon.objects.filter(code='FESTIVE75').exists())
+
+    def test_auth_ux_fixes_email_login_spaces_and_no_duplicate_errors(self):
+        client = Client()
+        # Username with space rejected cleanly
+        resp_space = client.post(reverse('accounts:register'), {
+            'username': 'pulla reddy1304',
+            'first_name': 'Pulla',
+            'last_name': 'Reddy',
+            'email': 'pullareddy@example.com',
+            'phone': '8688006519',
+            'password1': 'Meal#2026!Safe',
+            'password2': 'Meal#2026!Safe',
+        })
+        self.assertEqual(resp_space.status_code, 200)
+        self.assertContains(resp_space, 'cannot contain spaces')
+
+        # Valid registration succeeds
+        resp_ok = client.post(reverse('accounts:register'), {
+            'username': 'pullareddy1304',
+            'first_name': 'Pulla',
+            'last_name': 'Reddy',
+            'email': 'pullareddy@example.com',
+            'phone': '8688006519',
+            'password1': 'Meal#2026!Safe',
+            'password2': 'Meal#2026!Safe',
+        }, follow=True)
+        self.assertEqual(resp_ok.status_code, 200)
+        self.assertTrue(User.objects.filter(username='pullareddy1304').exists())
+        client.post(reverse('accounts:logout'))
+
+        # Login with EMAIL (uppercase + surrounding spaces) works!
+        resp_email = client.post(reverse('accounts:login'), {
+            'username': '  PULLAREDDY@EXAMPLE.COM  ',
+            'password': 'Meal#2026!Safe',
+        })
+        self.assertEqual(resp_email.status_code, 302)
+        client.post(reverse('accounts:logout'))
+
+        # Login with case-insensitive username works!
+        resp_ci = client.post(reverse('accounts:login'), {
+            'username': '  PullaReddy1304 ',
+            'password': 'Meal#2026!Safe',
+        })
+        self.assertEqual(resp_ci.status_code, 302)
+        client.post(reverse('accounts:logout'))
+
+        # Invalid login shows single inline error (no duplicate top flash banner)
+        resp_bad = client.post(reverse('accounts:login'), {
+            'username': 'pullareddy1304',
+            'password': 'WrongPassword1!',
+        })
+        self.assertEqual(resp_bad.status_code, 200)
+        self.assertContains(resp_bad, 'Invalid username/email or password.')
+        flash_errors = [str(m) for m in resp_bad.context['messages'] if m.level_tag == 'error']
+        self.assertEqual(flash_errors, [])
+

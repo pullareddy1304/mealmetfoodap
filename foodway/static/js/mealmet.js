@@ -144,6 +144,25 @@
         showToast('Delivery address filled!', 'success');
     });
 
+    // Show/hide password toggle buttons
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-toggle-password]');
+        if (!btn) return;
+        const targetId = btn.getAttribute('data-toggle-password');
+        const input = document.getElementById(targetId);
+        if (!input) return;
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            if (icon) { icon.classList.remove('bi-eye'); icon.classList.add('bi-eye-slash'); }
+            btn.setAttribute('aria-label', 'Hide password');
+        } else {
+            input.type = 'password';
+            if (icon) { icon.classList.remove('bi-eye-slash'); icon.classList.add('bi-eye'); }
+            btn.setAttribute('aria-label', 'Show password');
+        }
+    });
+
     // Confirm delete dialogs
     document.addEventListener('submit', (e) => {
         const form = e.target.closest('form[data-confirm]');

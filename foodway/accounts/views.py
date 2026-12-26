@@ -20,7 +20,6 @@ def register_view(request):
             login(request, user)
             messages.success(request, f'Welcome to MealMet, {user.first_name or user.username}! Use FIRSTORDER for 30% off your first meal.')
             return redirect('menu:home')
-        messages.error(request, 'Please correct the errors below to create your account.')
     else:
         form = MealMetRegisterForm()
 
@@ -44,7 +43,6 @@ def login_view(request):
             if user.is_staff:
                 return redirect('dashboard:overview')
             return redirect('menu:home')
-        messages.error(request, 'Invalid username or password. Please try again.')
     else:
         form = MealMetLoginForm(request)
 
